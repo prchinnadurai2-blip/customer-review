@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReviewIQ | Smart Review Analyzer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #08090d;
+            --panel: #11131b;
+            --panel2: #171a24;
+            --gold: #f4c76b;
+            --gold2: #ffe3a0;
+            --muted: #a7a9b4;
+            --line: rgba(244,199,107,.19);
+            --green: #54d6a0;
+            --red: #ff777e;
+            --blue: #82b7ff;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: #f7f4ec;
+            background:
+                radial-gradient(circle at 12% 5%, rgba(174,126,35,.17), transparent 28rem),
+                radial-gradient(circle at 90% 35%, rgba(74,88,135,.12), transparent 25rem),
+                var(--bg);
+            font-family: Inter, Arial, sans-serif;
+        }
+        .wrap { width: min(1100px, 92%); margin: auto; padding: 34px 0 55px; }
+        header { display:flex; justify-content:space-between; align-items:center; gap:18px; margin-bottom:46px; }
+        .brand { display:flex; align-items:center; gap:12px; font-weight:800; font-size:1.2rem; letter-spacing:.4px; }
+        .brand-icon { display:grid; place-items:center; width:43px; height:43px; border-radius:14px; color:#17120a; background:linear-gradient(135deg,var(--gold2),#c28a2d); box-shadow:0 7px 28px #d7a84a30; font-size:1.35rem; }
+        .top-pill { border:1px solid var(--line); color:var(--gold2); background:#f4c76b0d; padding:9px 14px; border-radius:30px; font-size:.78rem; }
+        .hero { text-align:center; margin:0 auto 35px; max-width:760px; }
+        .eyebrow { color:var(--gold); font-size:.75rem; letter-spacing:2.5px; text-transform:uppercase; font-weight:800; }
+        h1 { font-family:"Playfair Display", Georgia, serif; font-size:clamp(2.5rem,6vw,4.6rem); line-height:1.08; margin:13px 0; }
+        h1 span { color:var(--gold); }
+        .hero p { color:var(--muted); line-height:1.7; font-size:1rem; margin:0 auto; max-width:610px; }
+        .panel { background:linear-gradient(145deg,rgba(24,26,36,.96),rgba(14,16,23,.98)); border:1px solid var(--line); border-radius:22px; padding:27px; box-shadow:0 18px 55px #0005; }
+        .section-title { display:flex; align-items:center; gap:10px; margin:0 0 8px; font-size:1.15rem; }
+        .sub { color:var(--muted); font-size:.88rem; margin:0 0 20px; line-height:1.6; }
+        textarea { width:100%; min-height:150px; resize:vertical; background:#090b11; border:1px solid #34303a; color:#fff; border-radius:14px; padding:16px; font:inherit; line-height:1.6; outline:none; }
+        textarea:focus, input:focus { border-color:var(--gold); box-shadow:0 0 0 3px #f4c76b18; }
+        textarea::placeholder { color:#777b88; }
+        .or { text-align:center; color:#777b88; font-size:.8rem; margin:16px 0; }
+        .upload { display:flex; flex-wrap:wrap; align-items:center; gap:12px; color:var(--muted); font-size:.85rem; }
+        input[type=file] { max-width:100%; color:var(--muted); }
+        input[type=file]::file-selector-button { background:#242431; border:1px solid #44404a; color:var(--gold2); border-radius:9px; padding:10px 13px; margin-right:10px; cursor:pointer; }
+        .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; }
+        button { border:0; cursor:pointer; border-radius:12px; padding:14px 22px; font:700 .92rem Inter,sans-serif; transition:.2s; }
+        .primary { color:#17120a; background:linear-gradient(135deg,var(--gold2),#d99d39); box-shadow:0 8px 25px #d99d3930; }
+        .primary:hover { transform:translateY(-2px); box-shadow:0 12px 30px #d99d3945; }
+        .secondary { color:#ddd; background:#252733; border:1px solid #3a3c48; }
+        .error { margin-top:16px; padding:13px 15px; color:#ffc0c2; background:#ff777e12; border:1px solid #ff777e44; border-radius:12px; }
+        .results { margin-top:30px; }
+        .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:13px; margin:19px 0; }
+        .stat { background:var(--panel2); border:1px solid #ffffff0d; padding:19px; border-radius:16px; }
+        .stat .emoji { font-size:1.4rem; }
+        .stat strong { display:block; font-size:1.8rem; margin:9px 0 4px; }
+        .stat small { color:var(--muted); font-size:.78rem; }
+        .stat.positive strong { color:var(--green); }
+        .stat.negative strong { color:var(--red); }
+        .stat.neutral strong { color:var(--blue); }
+        .summary { border:1px solid var(--line); background:#f4c76b0c; padding:17px 19px; border-radius:15px; color:#f4e6c7; line-height:1.6; }
+        .bar { height:11px; display:flex; overflow:hidden; border-radius:20px; background:#292b35; margin:18px 0 7px; }
+        .bar span { display:block; }
+        .bar .p { background:var(--green); }
+        .bar .n { background:var(--red); }
+        .bar .z { background:var(--blue); }
+        .legend { display:flex; flex-wrap:wrap; gap:15px; color:var(--muted); font-size:.78rem; }
+        .review-list { display:grid; gap:13px; margin-top:20px; }
+        .review { background:#151822; border:1px solid #ffffff10; border-left:4px solid #777; padding:17px 18px; border-radius:13px; }
+        .review.Positive { border-left-color:var(--green); }
+        .review.Negative { border-left-color:var(--red); }
+        .review.Neutral { border-left-color:var(--blue); }
+        .review-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+        .tag { border-radius:30px; padding:6px 10px; font-size:.73rem; font-weight:800; }
+        .tag.Positive { color:var(--green); background:#54d6a018; }
+        .tag.Negative { color:var(--red); background:#ff777e18; }
+        .tag.Neutral { color:var(--blue); background:#82b7ff18; }
+        .review p { color:#e9e7e1; line-height:1.6; margin:7px 0; overflow-wrap:anywhere; }
+        .reason { color:var(--muted)!important; font-size:.84rem; }
+        footer { text-align:center; color:#777b88; font-size:.78rem; margin-top:36px; }
+        @media(max-width:700px) {
+            header { margin-bottom:35px; }
+            .stats { grid-template-columns:repeat(2,1fr); }
+            .panel { padding:19px; }
+        }
+        @media(max-width:420px) {
+            .top-pill { display:none; }
+            .stats { gap:9px; }
+            .stat { padding:14px; }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <header>
+        <div class="brand"><div class="brand-icon">✨</div> ReviewIQ</div>
+        <div class="top-pill">🤖 AI-POWERED REVIEW INSIGHTS</div>
+    </header>
+
+    <section class="hero">
+        <div class="eyebrow">TURN CUSTOMER WORDS INTO INSIGHTS</div>
+        <h1>Understand every<br><span>customer feeling.</span></h1>
+        <p>Analyze product reviews in seconds. Discover positive, negative and neutral feedback with simple explanations.</p>
+    </section>
+
+    <section class="panel">
+        <h2 class="section-title">📝 Analyze your reviews</h2>
+        <p class="sub">Enter one review per line, or upload a CSV file. If your CSV has a column named <b>review</b>, ReviewIQ will use it. Otherwise, it uses the first column.</p>
+
+        <form method="POST" enctype="multipart/form-data">
+            <textarea name="reviews" placeholder="Example:&#10;This product is amazing! I love it.&#10;The quality is poor and I am disappointed.&#10;The product arrived today."></textarea>
+            <div class="or">— OR UPLOAD A CSV FILE —</div>
+            <div class="upload">
+                <input type="file" name="file" accept=".csv,text/csv">
+                <span>📄 CSV format</span>
+            </div>
+            <div class="actions">
+                <button class="primary" type="submit">✨ Analyze Reviews</button>
+                <button class="secondary" type="reset">↻ Clear</button>
+            </div>
+        </form>
+
+        {% if error %}
+            <div class="error">⚠️ {{ error }}</div>
+        {% endif %}
+    </section>
+
+    {% if total > 0 %}
+    <section class="results">
+        <div class="panel">
+            <h2 class="section-title">📊 Your analysis dashboard</h2>
+            <p class="sub">Here is what your customers are saying.</p>
+
+            <div class="stats">
+                <div class="stat"><span class="emoji">📦</span><strong>{{ total }}</strong><small>Total reviews</small></div>
+                <div class="stat positive"><span class="emoji">😊</span><strong>{{ positive }}</strong><small>Positive reviews</small></div>
+                <div class="stat negative"><span class="emoji">😟</span><strong>{{ negative }}</strong><small>Negative reviews</small></div>
+                <div class="stat neutral"><span class="emoji">😐</span><strong>{{ neutral }}</strong><small>Neutral reviews</small></div>
+            </div>
+
+            <div class="summary">💡 <b>AI Summary:</b> {{ summary }}</div>
+
+            <div class="bar" aria-label="Sentiment percentages">
+                <span class="p" style="width: {{ positive_percent }}%"></span>
+                <span class="n" style="width: {{ negative_percent }}%"></span>
+                <span class="z" style="width: {{ neutral_percent }}%"></span>
+            </div>
+            <div class="legend">
+                <span>🟢 Positive {{ positive_percent }}%</span>
+                <span>🔴 Negative {{ negative_percent }}%</span>
+                <span>🔵 Neutral {{ neutral_percent }}%</span>
+            </div>
+        </div>
+
+        <div class="review-list">
+            <h2 class="section-title">🔍 Review-by-review results</h2>
+            {% for item in results %}
+            <article class="review {{ item.sentiment }}">
+                <div class="review-head">
+                    <b>Review {{ loop.index }}</b>
+                    <span class="tag {{ item.sentiment }}">
+                        {% if item.sentiment == "Positive" %}😊 POSITIVE
+                        {% elif item.sentiment == "Negative" %}😟 NEGATIVE
+                        {% else %}😐 NEUTRAL{% endif %}
+                    </span>
+                </div>
+                <p>“{{ item.review }}”</p>
+                <p class="reason">💡 <b>Why this result?</b> {{ item.reason }}</p>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <footer>✨ ReviewIQ · Smart feedback, clearer decisions · Built with Python Flask</footer>
+</div>
+</body>
+</html>
